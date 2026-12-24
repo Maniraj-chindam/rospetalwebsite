@@ -1,5 +1,8 @@
 # Rosepetal website product decisions
 
+
+- The CRM Website checkbox controls public catalog visibility. Accept published items with blank optional descriptions, care, fabric, delivery, photos, and a zero price. Use the photo pending placeholder and Price on request when appropriate, and rely on the POS checkout approval and server quote for payment. The customer website uses the CRM domain directly.
+
 - On 2026-10-27, the owner clarified that a POS-published variant with available stock is saleable stock. When the POS enables published-product checkout, do not block its cart or Buy now action solely for missing garment measurements or colour text; continue to display honest detail notices. A Razorpay charge still requires the server's live courier quote from measured packing dimensions. This supersedes the earlier editorial readiness gate for shopping actions.
 
 - On 2026-10-27, the owner clarified that the Prebook purchase action appears only when POS marks a published product **Prebook only**. For an unapproved piece it opens a variant-specific request; once the POS approves that in-stock piece for payment and a live delivery quote is available, the same action opens ordinary secure checkout. Other products show their normal cart/buy actions without a Prebook button. Retain server approval, stock, quote and payment gates.

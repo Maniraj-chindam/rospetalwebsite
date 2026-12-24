@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "d1xuisyba3w17i.cloudfront.net",
+        hostname: "crm.rosepetalboutique.com",
       },
     ],
   },

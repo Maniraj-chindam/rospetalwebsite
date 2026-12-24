@@ -99,3 +99,22 @@ test("rejects contract drift and unsafe or repeated products", async () => {
     }
   } finally { global.fetch = original; }
 });
+
+test("shows published products with optional information missing and no photo or price", async () => {
+  const original = global.fetch;
+  try {
+    global.fetch = async () => Response.json({contractVersion: 2, items: [
+      variant("incomplete", { category: "Custom frocks", description: "", fabric: "", care: "", delivery: "", image: "", images: [], pricePaise: 0, checkoutAllowed: false }),
+      variant("complete"),
+    ], nextCursor: null});
+    const products = await fetchPosCatalog();
+    assert.equal(products.length, 2);
+    assert.equal(products[0].category, "Custom frocks");
+    assert.equal(products[0].price, "Price on request");
+    assert.equal(products[0].image, "/product-photo-pending.svg");
+    assert.equal(products[0].checkoutAllowed, false);
+    assert.equal(products[0].description, "");
+  } finally {
+    global.fetch = original;
+  }
+});

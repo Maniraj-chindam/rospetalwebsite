@@ -1,6 +1,6 @@
 import type { BagLine } from './checkout-quote';
 
-const apiBase = (process.env.NEXT_PUBLIC_POS_API_BASE_URL || 'https://gpu272zv2g.execute-api.ap-south-1.amazonaws.com').replace(/\/$/, '');
+const apiBase = (process.env.NEXT_PUBLIC_POS_API_BASE_URL || 'https://crm.rosepetalboutique.com').replace(/\/$/, '');
 const attemptStorageKey = 'rosepetal_checkout_request';
 const attempts = new Map<string, { id: string; createdAt: number }>();
 

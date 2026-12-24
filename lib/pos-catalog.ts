@@ -1,7 +1,7 @@
 import type { ProductItem } from "@/data/boutique-data";
 
-const apiBase = (process.env.NEXT_PUBLIC_POS_API_BASE_URL || "https://gpu272zv2g.execute-api.ap-south-1.amazonaws.com").replace(/\/$/, "");
-const assetBase = (process.env.NEXT_PUBLIC_POS_ASSET_BASE_URL || "https://d1xuisyba3w17i.cloudfront.net").replace(/\/$/, "");
+const apiBase = (process.env.NEXT_PUBLIC_POS_API_BASE_URL || "https://crm.rosepetalboutique.com").replace(/\/$/, "");
+const assetBase = (process.env.NEXT_PUBLIC_POS_ASSET_BASE_URL || "https://crm.rosepetalboutique.com").replace(/\/$/, "");
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const photoPath = /^\/(assets|uploads)\/[a-zA-Z0-9_.-]+$/;
 
@@ -35,19 +35,23 @@ function nonEmpty(value: unknown, max: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.length <= max;
 }
 
+function boundedText(value: unknown, max: number): value is string {
+  return typeof value === "string" && value.length <= max;
+}
+
 function toProduct(value: CatalogVariant): ProductItem {
   if (!value || !nonEmpty(value.id, 100) || !nonEmpty(value.sku, 60) ||
       !nonEmpty(value.styleCode, 60) || !nonEmpty(value.name, 200) ||
-      !nonEmpty(value.category, 60) || typeof value.websiteType !== "string" || value.websiteType.length > 100 || !nonEmpty(value.description, 2000) ||
-      !nonEmpty(value.fabric, 300) || !nonEmpty(value.care, 500) ||
-      !nonEmpty(value.delivery, 500) || !nonEmpty(value.size, 40) ||
+      !nonEmpty(value.category, 60) || typeof value.websiteType !== "string" || value.websiteType.length > 100 || !boundedText(value.description, 2000) ||
+      !boundedText(value.fabric, 300) || !boundedText(value.care, 500) ||
+      !boundedText(value.delivery, 500) || !nonEmpty(value.size, 40) ||
       (value.sizeMeasurements !== undefined && typeof value.sizeMeasurements !== "string") ||
       (typeof value.sizeMeasurements === "string" && value.sizeMeasurements.length > 500) ||
       typeof value.color !== "string" || value.color.length > 60 ||
-      !photoPath.test(value.image) || !Array.isArray(value.images) ||
-      value.images.length < 1 || value.images.length > 5 ||
-      !value.images.includes(value.image) || !value.images.every((photo) => typeof photo === "string" && photoPath.test(photo)) ||
-      !Number.isSafeInteger(value.pricePaise) || value.pricePaise <= 0 ||
+      typeof value.image !== "string" || (value.image !== "" && !photoPath.test(value.image)) || !Array.isArray(value.images) ||
+      value.images.length > 5 ||
+      (value.images.length ? !value.images.includes(value.image) : value.image !== "") || !value.images.every((photo) => typeof photo === "string" && photoPath.test(photo)) ||
+      !Number.isSafeInteger(value.pricePaise) || value.pricePaise < 0 ||
       (value.actualPricePaise !== undefined && (!Number.isSafeInteger(value.actualPricePaise) || value.actualPricePaise < value.pricePaise)) ||
       (value.salePricePaise != null && (!Number.isSafeInteger(value.salePricePaise) || value.salePricePaise !== value.pricePaise || value.actualPricePaise === undefined)) ||
       !Number.isSafeInteger(value.availableStock) || value.availableStock < 0 ||
@@ -59,6 +63,7 @@ function toProduct(value: CatalogVariant): ProductItem {
   }
 
   const priceNum = value.pricePaise / 100;
+  const image = value.image ? `${assetBase}${value.image}` : "/product-photo-pending.svg";
   return {
     id: value.id,
     sku: value.sku,
@@ -74,15 +79,15 @@ function toProduct(value: CatalogVariant): ProductItem {
     sizeMeasurements: value.sizeMeasurements?.trim(),
     color: value.color,
     priceNum,
-    price: rupees.format(priceNum),
+    price: priceNum > 0 ? rupees.format(priceNum) : "Price on request",
     actualPriceNum: (value.actualPricePaise ?? value.pricePaise) / 100,
     actualPrice: rupees.format((value.actualPricePaise ?? value.pricePaise) / 100),
-    image: `${assetBase}${value.image}`,
-    images: value.images.map((photo) => `${assetBase}${photo}`),
+    image,
+    images: value.images.length ? value.images.map((photo) => `${assetBase}${photo}`) : [image],
     availableStock: value.availableStock,
     updatedAt: value.updatedAt,
     paymentTestOnly: value.paymentTestOnly,
-    checkoutAllowed: value.checkoutAllowed,
+    checkoutAllowed: value.checkoutAllowed === true && priceNum > 0 && value.images.length > 0,
     prebookOnly: value.prebookOnly,
   };
 }
