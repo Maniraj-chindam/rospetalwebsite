@@ -118,3 +118,11 @@ test("shows published products with optional information missing and no photo or
     global.fetch = original;
   }
 });
+
+test("a design with unpriced variants shows its lowest real price", async () => {
+  const { variantPriceLabel } = await import("../lib/price-label.ts");
+  const item = (priceNum, price) => ({ priceNum, price });
+  assert.equal(variantPriceLabel([item(0, "Price on request"), item(1850, "₹1,850"), item(2000, "₹2,000")]), "From ₹1,850");
+  assert.equal(variantPriceLabel([item(0, "Price on request"), item(0, "Price on request")]), null);
+  assert.equal(variantPriceLabel([item(1850, "₹1,850"), item(1850, "₹1,850")]), null);
+});

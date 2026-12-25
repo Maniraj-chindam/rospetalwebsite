@@ -1,5 +1,7 @@
 # Rosepetal website product decisions
 
+- The live site is hosted on the Hostinger VPS. Follow `docs/hostinger-deployment.md`; the Firebase release steps below only update the old Firebase copy.
+
 
 - The CRM Website checkbox controls public catalog visibility. Accept published items with blank optional descriptions, care, fabric, delivery, photos, and a zero price. Use the photo pending placeholder and Price on request when appropriate, and rely on the POS checkout approval and server quote for payment. The customer website uses the CRM domain directly.
 

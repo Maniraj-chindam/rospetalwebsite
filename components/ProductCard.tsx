@@ -14,6 +14,7 @@ import ProductPrice from '@/components/ProductPrice';
 import PreBookPanel from '@/components/PreBookPanel';
 import VariantSelector from "@/components/VariantSelector";
 import { productReadinessIssues } from "@/lib/product-readiness";
+import { variantPriceLabel } from "@/lib/price-label";
 
 function enquiryUrl(product: ProductItem) {
   const message = `Hello Rosepetal Boutique, I would like to enquire about ${product.name} (SKU ${product.sku ?? product.id})${product.size ? `, size ${product.size}` : ""}${product.color ? `, colour ${product.color}` : ""}. Is it available?`;
@@ -33,10 +34,7 @@ export default function ProductCard({ product, variants = [product], imageFit = 
   const photos = selected.images?.length ? selected.images : [selected.image];
   const displayImage = selectedImage && photos.includes(selectedImage) ? selectedImage : photos[0];
   const anyAvailable = variants.some((item) => (item.availableStock ?? 0) > 0);
-  const minPrice = Math.min(...variants.map((item) => item.priceNum));
-  const priceLabel = variants.some((item) => item.priceNum !== minPrice)
-    ? `From ${variants.find((item) => item.priceNum === minPrice)?.price}`
-    : product.price;
+  const priceLabel = variantPriceLabel(variants);
   const isFavorited = wishlist.includes(product.id);
   const bagQty = bag.find((line) => line.productId === selected.id)?.qty ?? 0;
   const readinessIssues = productReadinessIssues(selected, variants);
@@ -65,7 +63,7 @@ export default function ProductCard({ product, variants = [product], imageFit = 
         </div>
         <div className="mt-3 space-y-1">
           <h3 className="font-serif-luxury text-base text-rosepetal-text"><Link href={productHref} className="hover:text-rosepetal-wine hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rosepetal-wine">{product.name}</Link></h3>
-          <p className="text-xs font-medium text-rosepetal-muted">{variants.some(item=>item.priceNum!==minPrice)?priceLabel:<ProductPrice product={product}/>}</p>
+          <p className="text-xs font-medium text-rosepetal-muted">{priceLabel ?? <ProductPrice product={product}/>}</p>
           {variants.length > 1 && <p className="text-xs text-rosepetal-muted">{variants.length} size/colour options</p>}
           {product.prebookOnly ? <p className="text-xs text-rosepetal-wine">{canPayCardPrebook ? "Prebook · check delivery at checkout" : "Prebook request · no payment now"}</p> : !anyAvailable ? <p className="text-xs text-rosepetal-wine">Currently unavailable</p> : product.checkoutAllowed !== true && <p className="text-xs text-rosepetal-wine">Checkout being prepared</p>}
           <Link href={productHref} className="inline-flex min-h-10 items-center text-left text-xs font-semibold text-rosepetal-wine underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rosepetal-wine">View piece & options</Link>
